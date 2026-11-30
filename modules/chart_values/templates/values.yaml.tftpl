@@ -64,10 +64,8 @@ distribution:${indent(2, "\n${yamlencode(distribution)}")}%{~ endif }
 %{~ if enable_registry_proxy }
 
 # Serves private ECR images to devices under this hostname's /v2/pontem/ path.
-downloadProxy:
+registryProxy:
   enabled: true
-  registry:
-    enabled: true
 %{~ endif }
 %{~ if enable_telemetry_relay }
 

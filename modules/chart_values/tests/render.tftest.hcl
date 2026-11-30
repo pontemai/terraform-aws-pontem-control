@@ -220,8 +220,8 @@ run "values_satisfy_the_chart_contract" {
   }
 
   assert {
-    condition     = !contains(keys(yamldecode(output.helm_values)), "downloadProxy")
-    error_message = "downloadProxy must be omitted when the registry proxy is off so existing rendered values stay unchanged."
+    condition     = !contains(keys(yamldecode(output.helm_values)), "registryProxy")
+    error_message = "registryProxy must be omitted when the registry proxy is off so existing rendered values stay unchanged."
   }
 
   assert {
@@ -304,7 +304,7 @@ run "distribution_is_rendered" {
   }
 }
 
-# distribution is set too: its block ends right where downloadProxy starts, so
+# distribution is set too: its block ends right where registryProxy starts, so
 # this is the run that catches a whitespace slip gluing the two together.
 run "registry_proxy_is_rendered" {
   command = plan
@@ -323,13 +323,8 @@ run "registry_proxy_is_rendered" {
   }
 
   assert {
-    condition = try(yamldecode(output.helm_values).downloadProxy == {
-      enabled = true
-      registry = {
-        enabled = true
-      }
-    }, false)
-    error_message = "downloadProxy must enable the proxy and its registry routes, and nothing else."
+    condition     = try(yamldecode(output.helm_values).registryProxy == { enabled = true }, false)
+    error_message = "registryProxy must enable the proxy, and nothing else."
   }
 
   assert {
@@ -342,7 +337,7 @@ run "registry_proxy_is_rendered" {
         }
       }
     }, false)
-    error_message = "distribution must render unchanged next to downloadProxy."
+    error_message = "distribution must render unchanged next to registryProxy."
   }
 }
 
@@ -361,13 +356,8 @@ run "telemetry_relay_is_rendered" {
   }
 
   assert {
-    condition = try(yamldecode(output.helm_values).downloadProxy == {
-      enabled = true
-      registry = {
-        enabled = true
-      }
-    }, false)
-    error_message = "downloadProxy must render unchanged next to telemetryRelay."
+    condition     = try(yamldecode(output.helm_values).registryProxy == { enabled = true }, false)
+    error_message = "registryProxy must render unchanged next to telemetryRelay."
   }
 }
 
