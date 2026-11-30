@@ -116,7 +116,7 @@ variable "distribution" {
 }
 
 variable "enable_registry_proxy" {
-  description = "Render downloadProxy.enabled and downloadProxy.registry.enabled; omitted from chart values when false."
+  description = "Render registryProxy.enabled; omitted from chart values when false."
   type        = bool
   default     = false
   nullable    = false
