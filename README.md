@@ -594,9 +594,8 @@ It needs a pontem-control chart release newer than `v0.37.0`. With `v0.37.0` or
 older, the Helm upgrade fails the chart's values-schema check and changes
 nothing.
 
-Turning it on adds a `/pontem/telemetry/` route on
-`app_domain_name`, served by a new relay deployment that uses the device
-telemetry writer role.
+Turning it on adds a `/pontem/telemetry/` route on `app_domain_name`, served by
+a new relay deployment that uses the device telemetry writer role.
 
 1. Set `enable_telemetry_relay = true` and run `terraform apply`.
 2. Regenerate `values.yaml` and run the pinned Helm command in Deploy step 4,
