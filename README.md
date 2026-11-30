@@ -512,6 +512,10 @@ It needs a pontem-control chart release `<first release with registryProxy>` or
 newer. With an older release, the Helm upgrade fails the chart's values-schema
 check and changes nothing.
 
+If the proxy is already on, move to that chart release in the same Helm upgrade
+that applies this module version. To roll back, pin the previous module and
+chart releases together.
+
 Turning it on adds two things to the cluster:
 
 - `/v2/` and `/v2/pontem/` routes on `app_domain_name`, served by a new proxy
