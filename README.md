@@ -559,7 +559,7 @@ control plane hostname, and ECR host and region. Use an `aws-creds.json` file
 with `access_key_id` and `secret_access_key` for an IAM identity that can pull
 the images.
 
-Set `--host` to `<device-facing-hostname>/pontem/<registry-id>`. Image
+Set `--host` to `<app_domain_name>/pontem/<registry-id>`. Image
 references use the same prefix. The container client adds `/v2/` to the HTTP
 request path.
 
