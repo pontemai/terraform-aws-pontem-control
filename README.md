@@ -515,8 +515,8 @@ If the proxy is already on, move to that chart release in the same Helm upgrade
 that applies this module version. To roll back, pin the previous module and
 chart releases together.
 
-Turning it on adds `/v2/`, `/v2/pontem/`, `/files/` and `/pontem/files/` routes
-on `app_domain_name`, served by a new proxy deployment.
+Turning it on adds image and file download routes on `app_domain_name`, served
+by a new proxy deployment.
 
 1. Add `enable_registry_proxy = true` to the `module "pontem_control"` block,
    then run `terraform apply`.
