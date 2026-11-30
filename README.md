@@ -508,9 +508,8 @@ pepper in the Pontem documentation for your deployment.
 The registry proxy lets devices pull private ECR images through
 `app_domain_name` instead of reaching ECR directly.
 
-It needs a pontem-control chart release `<first release with registryProxy>` or
-newer. With an older release, the Helm upgrade fails the chart's values-schema
-check and changes nothing.
+It needs pontem-control chart release `v0.38.0` or newer. With an older release,
+the Helm upgrade fails the chart's values-schema check and changes nothing.
 
 If the proxy is already on, move to that chart release in the same Helm upgrade
 that applies this module version. To roll back, pin the previous module and
@@ -536,7 +535,7 @@ Pontem.
 
 1. Set `enable_registry_proxy = true` and run `terraform apply`.
 2. Regenerate `values.yaml` and run the pinned Helm command in Deploy step 4,
-   with a chart release `<first release with registryProxy>` or newer.
+   with a chart release `v0.38.0` or newer.
 3. After the upgrade finishes, create the proxied registries. Do this before
    publishing package versions that use them.
 
