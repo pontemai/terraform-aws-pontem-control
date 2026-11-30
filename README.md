@@ -530,7 +530,17 @@ If it exists, the upgrade fails because Helm will not take over a ConfigMap it
 did not create, and the release is unchanged. Leave the input off and contact
 Pontem.
 
-1. Set `enable_registry_proxy = true` and run `terraform apply`.
+1. Add `enable_registry_proxy = true` to the `module "pontem_control"` block,
+   then run `terraform apply`.
+
+   ```hcl
+   module "pontem_control" {
+     # ...existing arguments...
+
+     enable_registry_proxy = true
+   }
+   ```
+
 2. Regenerate `values.yaml` and run the pinned Helm command in Deploy step 4,
    with a chart release newer than `v0.34.0`.
 3. After the upgrade finishes, create the proxied registries. Do this before
