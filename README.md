@@ -594,7 +594,7 @@ It needs a pontem-control chart release newer than `v0.37.0`. With `v0.37.0` or
 older, the Helm upgrade fails the chart's values-schema check and changes
 nothing.
 
-Turning it on adds `/pontem/telemetry/` and `/telemetry/` routes on
+Turning it on adds a `/pontem/telemetry/` route on
 `app_domain_name`, served by a new relay deployment that uses the device
 telemetry writer role.
 

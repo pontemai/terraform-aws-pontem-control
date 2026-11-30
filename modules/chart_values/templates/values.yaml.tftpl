@@ -64,7 +64,7 @@ distribution:${indent(2, "\n${yamlencode(distribution)}")}%{~ endif }
 %{~ if enable_registry_proxy }
 
 # Serves private ECR images and S3 files to devices under this hostname's
-# /v2/pontem/, /files/ and /pontem/files/ paths.
+# /v2/pontem/ and /pontem/files/ paths.
 registryProxy:
   enabled: true
 %{~ endif }
