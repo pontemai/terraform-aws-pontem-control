@@ -551,6 +551,13 @@ Devices can then no longer pull images from proxied registries. Helm also
 deletes the `amazon-vpc-cni` ConfigMap, so any NetworkPolicy you added since
 turning it on may stop being enforced.
 
+If devices reach Pontem through a load balancer in front of the Pontem ALB,
+serve the control plane under `/pontem` and add the device-facing hostname to
+`ingress.additionalHosts`. Forward exact `/v2/` and the `/v2/pontem/` prefix
+with their paths intact. Forward the `/pontem/` prefix with `/pontem`
+stripped. Send all three routes to the Pontem ALB over HTTPS and preserve the
+`Host` header.
+
 #### Use the proxy in a Compose package
 
 Create the proxied registry before publishing package versions that use it.
@@ -558,6 +565,10 @@ Sign in with the Pontem CLI and run the following with your organization slug,
 control plane hostname, and ECR host and region. Use an `aws-creds.json` file
 with `access_key_id` and `secret_access_key` for an IAM identity that can pull
 the images.
+
+Set `--host` to `<device-facing-hostname>/pontem/<registry-id>`. Image
+references use the same prefix. The container client adds `/v2/` to the HTTP
+request path.
 
 ```bash
 pontem registry create private-ecr-proxy --kind ecr-static \
