@@ -551,13 +551,6 @@ Devices can then no longer pull images from proxied registries. Helm also
 deletes the `amazon-vpc-cni` ConfigMap, so any NetworkPolicy you added since
 turning it on may stop being enforced.
 
-If devices reach Pontem through a load balancer in front of the Pontem ALB,
-serve the control plane under `/pontem` and add the device-facing hostname to
-`ingress.additionalHosts`. Forward exact `/v2/` and the `/v2/pontem/` prefix
-with their paths intact. Forward the `/pontem/` prefix with `/pontem`
-stripped. Send all three routes to the Pontem ALB over HTTPS and preserve the
-`Host` header.
-
 #### Use the proxy in a Compose package
 
 Create the proxied registry before publishing package versions that use it.
