@@ -537,6 +537,51 @@ by a new proxy deployment.
 To turn it off, set `enable_registry_proxy = false` and upgrade the same way.
 Devices can then no longer pull images from proxied registries.
 
+#### Use the proxy in a Compose package
+
+Create the proxied registry before publishing package versions that use it.
+Sign in with the Pontem CLI and run the following with your organization slug,
+control plane hostname, and ECR host and region. Use an `aws-creds.json` file
+with `access_key_id` and `secret_access_key` for an IAM identity that can pull
+the images.
+
+Set `--host` to `<app_domain_name>/pontem/<registry-id>`. Image
+references use the same prefix. The container client adds `/v2/` to the HTTP
+request path.
+
+```bash
+pontem registry create private-ecr-proxy --kind ecr-static \
+  --tenant "<organization-slug>" \
+  --host pontem.example.com/pontem/private-ecr-proxy \
+  --upstream-host 123456789012.dkr.ecr.us-east-1.amazonaws.com \
+  --region us-east-1 --from-file ./aws-creds.json
+```
+
+For a Compose package, edit each affected `services.<service>.image` in the
+Compose file. Replace the ECR hostname with the exact `--host` value you used
+when creating the proxied registry. Keep the repository path and the image tag
+or digest.
+
+```diff
+ services:
+   web:
+-    image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/apps/web:1.2.3
++    image: pontem.example.com/pontem/private-ecr-proxy/apps/web:1.2.3
+```
+
+Publish a new version with the updated Compose file and the same `package_id`
+in `version.yaml`. Pontem matches the proxied registry from the image reference
+at publish time. Previously published versions still use their original image
+references.
+
+```bash
+pontem package publish -f version.yaml --compose-file ./docker-compose.yml \
+  --tenant "<organization-slug>"
+```
+
+Install the new version on an enrolled device that has never pulled that image
+and check that the package becomes Healthy.
+
 ### Turn on the telemetry relay
 
 The telemetry relay accepts device logs at
