@@ -356,13 +356,13 @@ run "default_configuration" {
       one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).effect == "Allow" &&
       toset(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:GetAuthorizationToken")]).actions) == toset(["ecr:GetAuthorizationToken"]) &&
       toset(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:GetAuthorizationToken")]).resources) == toset(["*"]) &&
-      toset(one(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:GetAuthorizationToken")]).condition).values) == toset(["api"]) &&
+      toset(one(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:GetAuthorizationToken")]).condition).values) == toset(["api", "worker"]) &&
       toset(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).actions) == toset(["ecr:ListImages"]) &&
-      toset(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).resources) == toset(["arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-agent"]) &&
-      toset(one(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).condition).values) == toset(["api"]),
+      toset(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).resources) == toset(["arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-daemon", "arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-agent"]) &&
+      toset(one(one([for statement in data.aws_iam_policy_document.cp_runtime.statement : statement if contains(statement.actions, "ecr:ListImages")]).condition).values) == toset(["api", "worker"]),
       false,
     )
-    error_message = "Only api may list the cluster-agent catalog repository's tags, and only that repository."
+    error_message = "Only api and worker may list the cluster-daemon catalog repositories' tags, and only those repositories."
   }
 
   assert {
