@@ -151,7 +151,8 @@ data "aws_iam_policy_document" "cp_runtime" {
   }
 
   # The cluster-daemon version list is the tags of the cluster-daemon image
-  # repository. The api lists it for admins; the worker lists it for auto-upgrade.
+  # repository. The api lists it for admins. The worker is granted it for
+  # auto-upgrade, though the chart doesn't yet pass the worker the repository.
   # A registry token can't be scoped to one repository, hence "*".
   statement {
     effect    = "Allow"
@@ -166,9 +167,9 @@ data "aws_iam_policy_document" "cp_runtime" {
   }
 
   # shortcut: names only the chart's default repositories, pontem/cluster-daemon
-  # and its pre-rename name pontem/cluster-agent; a plane that changes
-  # image.repository or sets clusterDaemon.imageRepository must extend this role.
-  # Add an input when one does.
+  # and pontem/cluster-agent, which older charts still list; a plane that changes
+  # image.repository or sets clusterDaemon.imageRepository (or its alias
+  # clusterAgent.imageRepository) must extend this role. Add an input when one does.
   statement {
     effect  = "Allow"
     actions = ["ecr:ListImages"]
