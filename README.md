@@ -19,7 +19,9 @@ install below.
 - An ACM certificate for `app_domain_name` and, when requested, a Route53 hosted
   zone.
 - EKS Pod Identity roles for the control-plane pods and External Secrets
-  Operator.
+  Operator. The control-plane role can list cluster-daemon versions in Pontem's
+  distribution registry, so admins can upgrade their clusters from the control
+  plane.
 - When either Route53 option is set, an ExternalDNS Pod Identity role limited to
   that hosted zone and `app_domain_name`.
 - With `enable_telemetry_relay`, a Pod Identity association that lets the

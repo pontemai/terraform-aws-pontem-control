@@ -5,7 +5,7 @@
 
 # ----- Control-plane runtime role -----
 
-# One role supplies tenant-secret, telemetry and cluster-agent catalog access plus
+# One role supplies tenant-secret, telemetry and cluster-daemon catalog access plus
 # the AWS identity used for GCP federation. Session-tag conditions keep workload
 # permissions separate.
 
@@ -150,8 +150,10 @@ data "aws_iam_policy_document" "cp_runtime" {
     }
   }
 
-  # The api's cluster-agent version list is the tags of the cluster-agent image
-  # repository. A registry token can't be scoped to one repository, hence "*".
+  # The cluster-daemon version list is the tags of the cluster-daemon image
+  # repository. The api lists it for admins. The worker is granted it for
+  # auto-upgrade, though the chart doesn't yet pass the worker the repository.
+  # A registry token can't be scoped to one repository, hence "*".
   statement {
     effect    = "Allow"
     actions   = ["ecr:GetAuthorizationToken"]
@@ -160,22 +162,26 @@ data "aws_iam_policy_document" "cp_runtime" {
     condition {
       test     = "StringEquals"
       variable = "aws:PrincipalTag/kubernetes-service-account"
-      values   = ["api"]
+      values   = ["api", "worker"]
     }
   }
 
-  # shortcut: names only the chart's default repository; a plane that changes
-  # image.repository or sets clusterAgent.imageRepository must extend this role.
-  # Add an input when one does.
+  # shortcut: names only the chart's default repositories, pontem/cluster-daemon
+  # and pontem/cluster-agent, which older charts still list; a plane that changes
+  # image.repository or sets clusterDaemon.imageRepository (or its alias
+  # clusterAgent.imageRepository) must extend this role. Add an input when one does.
   statement {
-    effect    = "Allow"
-    actions   = ["ecr:ListImages"]
-    resources = ["arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-agent"]
+    effect  = "Allow"
+    actions = ["ecr:ListImages"]
+    resources = [
+      "arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-daemon",
+      "arn:aws:ecr:us-east-1:415039713698:repository/pontem/cluster-agent",
+    ]
 
     condition {
       test     = "StringEquals"
       variable = "aws:PrincipalTag/kubernetes-service-account"
-      values   = ["api"]
+      values   = ["api", "worker"]
     }
   }
 }
