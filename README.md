@@ -532,7 +532,8 @@ by a new proxy deployment.
    ```
 
 2. Regenerate `values.yaml` and run the pinned Helm command in Deploy step 4,
-   with a chart release `v0.38.2` or newer.
+   with a chart release `v0.38.2` or newer, which step 3 needs to create
+   proxied registries.
 3. After the upgrade finishes, create the proxied registries. Do this before
    publishing package versions that use them.
 
@@ -559,9 +560,9 @@ pontem registry create private-ecr-proxy --kind ecr-static --proxied \
 
 For a Compose package, edit each affected `services.<service>.image` in the
 Compose file. Replace the ECR hostname with
-`<app_domain_name>/pontem/<registry-id>`, the prefix the command printed. The
-container client adds `/v2/` to the HTTP request path. Keep the repository path
-and the image tag or digest.
+`<app_domain_name>/pontem/<registry-id>`, the prefix the command printed. Keep
+the repository path and the image tag or digest. The container client adds
+`/v2/` to the HTTP request path.
 
 ```diff
  services:
