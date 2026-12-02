@@ -561,8 +561,7 @@ pontem registry create private-ecr-proxy --kind ecr-static --proxied \
 For a Compose package, edit each affected `services.<service>.image` in the
 Compose file. Replace the ECR hostname with
 `<app_domain_name>/pontem/<registry-id>`, the prefix the command printed. Keep
-the repository path and the image tag or digest. The container client adds
-`/v2/` to the HTTP request path.
+the repository path and the image tag or digest.
 
 ```diff
  services:
