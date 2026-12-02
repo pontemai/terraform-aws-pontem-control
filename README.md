@@ -532,7 +532,8 @@ by a new proxy deployment.
    ```
 
 2. Regenerate `values.yaml` and run the pinned Helm command in Deploy step 4,
-   with a chart release `v0.38.0` or newer.
+   with a chart release `v0.38.2` or newer, which step 3 needs to create
+   proxied registries.
 3. After the upgrade finishes, create the proxied registries. Do this before
    publishing package versions that use them.
 
@@ -542,27 +543,25 @@ Devices can then no longer pull images from proxied registries.
 #### Use the proxy in a Compose package
 
 Create the proxied registry before publishing package versions that use it.
-Sign in with the Pontem CLI and run the following with your organization slug,
-control plane hostname, and ECR host and region. Use an `aws-creds.json` file
-with `access_key_id` and `secret_access_key` for an IAM identity that can pull
-the images.
+Creating a proxied registry needs Pontem CLI `v0.55.6` or newer and a
+pontem-control chart release `v0.38.2` or newer. Sign in with the Pontem CLI
+and run the following with your organization slug and ECR host and region. Use
+an `aws-creds.json` file with `access_key_id` and `secret_access_key` for an IAM
+identity that can pull the images.
 
-Set `--host` to `<app_domain_name>/pontem/<registry-id>`. Image
-references use the same prefix. The container client adds `/v2/` to the HTTP
-request path.
+Set `--host` to your ECR registry host.
 
 ```bash
-pontem registry create private-ecr-proxy --kind ecr-static \
+pontem registry create private-ecr-proxy --kind ecr-static --proxied \
   --tenant "<organization-slug>" \
-  --host pontem.example.com/pontem/private-ecr-proxy \
-  --upstream-host 123456789012.dkr.ecr.us-east-1.amazonaws.com \
+  --host 123456789012.dkr.ecr.us-east-1.amazonaws.com \
   --region us-east-1 --from-file ./aws-creds.json
 ```
 
 For a Compose package, edit each affected `services.<service>.image` in the
-Compose file. Replace the ECR hostname with the exact `--host` value you used
-when creating the proxied registry. Keep the repository path and the image tag
-or digest.
+Compose file. Replace the ECR hostname with
+`<app_domain_name>/pontem/<registry-id>`, the prefix the command printed. Keep
+the repository path and the image tag or digest.
 
 ```diff
  services:
