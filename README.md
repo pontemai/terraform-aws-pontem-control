@@ -312,13 +312,11 @@ kubectl get namespaces
 If this returns `Unauthorized`, confirm that the active IAM role or user ARN is
 listed in `cluster_admin_principal_arns`.
 
-To leave only the private API endpoint on, set
+To turn off the public API endpoint, set
 `cluster_endpoint_public_access = false`. The private endpoint is reachable
-only from inside the VPC, and this module creates no bastion or VPN, so first
-set up another way in, such as a Tailscale operator proxy or a bastion you run.
-Turning the public endpoint off while your only access is through it locks
-`kubectl` out. While it is off,
-`cluster_endpoint_public_access_cidrs` is ignored and may be empty.
+only from inside the VPC, and this module creates no bastion or VPN, so
+`kubectl` needs its own way in. `cluster_endpoint_public_access_cidrs` is then
+ignored and may be empty.
 
 ### 4. Install the Helm chart
 
@@ -801,7 +799,7 @@ Contributing requires Terraform 1.11.4 or newer.
 | aws\_organization\_id | Optional AWS Organizations ID (for example, o-abc123def456). When set, Pod Identity roles also require their source to belong to this organization. | `string` | `null` | no |
 | cloudwatch\_log\_retention\_days | Retention for the module's device, EKS, RDS, and VPC Flow Log groups. 0 keeps them forever. | `number` | `90` | no |
 | cluster\_deletion\_protection | Refuse to delete the EKS cluster. While true, `terraform destroy` fails until it is set false and applied. | `bool` | `true` | no |
-| cluster\_endpoint\_public\_access | Turn on the public EKS API endpoint. False leaves only the private endpoint, reachable from inside the VPC alone; this module creates no bastion or VPN, so turn it off only once you have another way in, such as a Tailscale operator proxy or a bastion you run. cluster\_endpoint\_public\_access\_cidrs is ignored while this is false. | `bool` | `true` | no |
+| cluster\_endpoint\_public\_access | Turn on the public EKS API endpoint. When false, only the private endpoint is on: it is reachable only from inside the VPC, and this module creates no bastion or VPN, so kubectl needs its own way in. | `bool` | `true` | no |
 | create\_route53\_zone | Create a Route53 hosted zone for app\_domain\_name. Cannot be used with route53\_zone\_id. Delegate the hostname to route53\_name\_servers before the full apply; see the README. | `bool` | `false` | no |
 | db\_allocated\_storage | Initial RDS storage in GiB. Storage autoscaling is on (see db\_max\_allocated\_storage), so this is a starting point, not a ceiling. | `number` | `20` | no |
 | db\_backup\_retention\_period | Days of automated RDS backups. Also the window for point-in-time recovery, which is the only thing that recovers from a bad migration or a mistaken delete. Zero disables backups entirely. | `number` | `14` | no |

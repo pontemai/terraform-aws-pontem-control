@@ -34,8 +34,8 @@ module "pontem_control" {
 
   # ----- Optional -----
 
-  # Leave only the private API endpoint on. The module creates no bastion or VPN,
-  # so set up another way into the VPC first, such as a Tailscale operator proxy.
+  # Turn off the public API endpoint. kubectl then needs its own way into the
+  # VPC; this module creates none.
   # cluster_endpoint_public_access = false
 
   # Optional native-app client for `pontem login --device`.
