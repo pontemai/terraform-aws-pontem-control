@@ -312,6 +312,12 @@ kubectl get namespaces
 If this returns `Unauthorized`, confirm that the active IAM role or user ARN is
 listed in `cluster_admin_principal_arns`.
 
+To turn off the public API endpoint, set
+`cluster_endpoint_public_access = false`. The private endpoint is reachable
+only from inside the VPC, and this module creates no bastion or VPN, so
+`kubectl` needs its own way in. `cluster_endpoint_public_access_cidrs` is then
+ignored and may be empty.
+
 ### 4. Install the Helm chart
 
 The second `--values` file is needed only when managed packages are enabled.
@@ -784,7 +790,7 @@ Contributing requires Terraform 1.11.4 or newer.
 | ---- | ----------- | ---- | ------- | :------: |
 | app\_domain\_name | Hostname the control plane is served at, e.g. "pontem.example.com". The ACM certificate covers exactly this name, and it becomes the chart's ingress.domain. Changing it replaces the certificate and nothing else; the old certificate stays attached until the new one is issued. | `string` | n/a | yes |
 | cluster\_admin\_principal\_arns | IAM principal ARNs granted cluster-admin on the EKS cluster. This is the ONLY path to the Kubernetes API: a principal absent from this list cannot run kubectl no matter what IAM permissions it holds, including the one that created the cluster. Include the principal that will run the install steps, or the install cannot proceed. | `list(string)` | n/a | yes |
-| cluster\_endpoint\_public\_access\_cidrs | CIDRs allowed to reach the public EKS API endpoint. Anything outside them cannot reach the Kubernetes API at all; the endpoint is also IAM-gated independently of this list. ["0.0.0.0/0"] allows every source. | `list(string)` | n/a | yes |
+| cluster\_endpoint\_public\_access\_cidrs | CIDRs allowed to reach the public EKS API endpoint. Anything outside them cannot reach the Kubernetes API at all; the endpoint is also IAM-gated independently of this list. ["0.0.0.0/0"] allows every source. Ignored, and may be empty, when cluster\_endpoint\_public\_access is false. | `list(string)` | n/a | yes |
 | oidc\_audience | OIDC API audience the control plane validates access tokens against, and that the admin app requests tokens for. These must be the same value or the API rejects every token the UI sends. | `string` | n/a | yes |
 | oidc\_client\_id | Client ID of the public single-page-app client the admin UI signs in with. Used only by the browser; the API never sees it. Without it the admin UI renders a blank page while every pod reports healthy. | `string` | n/a | yes |
 | oidc\_issuer | OIDC issuer URL, e.g. "https://your-tenant.us.auth0.com/" or "https://your-org.okta.com/oauth2/default". | `string` | n/a | yes |
@@ -793,6 +799,7 @@ Contributing requires Terraform 1.11.4 or newer.
 | aws\_organization\_id | Optional AWS Organizations ID (for example, o-abc123def456). When set, Pod Identity roles also require their source to belong to this organization. | `string` | `null` | no |
 | cloudwatch\_log\_retention\_days | Retention for the module's device, EKS, RDS, and VPC Flow Log groups. 0 keeps them forever. | `number` | `90` | no |
 | cluster\_deletion\_protection | Refuse to delete the EKS cluster. While true, `terraform destroy` fails until it is set false and applied. | `bool` | `true` | no |
+| cluster\_endpoint\_public\_access | Turn on the public EKS API endpoint. When false, only the private endpoint is on: it is reachable only from inside the VPC, and this module creates no bastion or VPN, so kubectl needs its own way in. | `bool` | `true` | no |
 | create\_route53\_zone | Create a Route53 hosted zone for app\_domain\_name. Cannot be used with route53\_zone\_id. Delegate the hostname to route53\_name\_servers before the full apply; see the README. | `bool` | `false` | no |
 | db\_allocated\_storage | Initial RDS storage in GiB. Storage autoscaling is on (see db\_max\_allocated\_storage), so this is a starting point, not a ceiling. | `number` | `20` | no |
 | db\_backup\_retention\_period | Days of automated RDS backups. Also the window for point-in-time recovery, which is the only thing that recovers from a bad migration or a mistaken delete. Zero disables backups entirely. | `number` | `14` | no |

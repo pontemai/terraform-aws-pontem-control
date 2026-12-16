@@ -34,6 +34,10 @@ module "pontem_control" {
 
   # ----- Optional -----
 
+  # Turn off the public API endpoint. kubectl then needs its own way into the
+  # VPC; this module creates none.
+  # cluster_endpoint_public_access = false
+
   # Optional native-app client for `pontem login --device`.
   # oidc_cli_client_id = "YourAuth0NativeClientId"
 

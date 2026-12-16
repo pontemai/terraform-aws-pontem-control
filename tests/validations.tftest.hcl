@@ -78,6 +78,15 @@ run "rejects_empty_public_access_cidrs" {
   expect_failures = [var.cluster_endpoint_public_access_cidrs]
 }
 
+run "accepts_empty_public_access_cidrs_with_public_endpoint_off" {
+  command = plan
+
+  variables {
+    cluster_endpoint_public_access       = false
+    cluster_endpoint_public_access_cidrs = []
+  }
+}
+
 run "rejects_non_cidr_public_access_entry" {
   command = plan
 
