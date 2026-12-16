@@ -102,14 +102,16 @@ resource "aws_eks_cluster" "this" {
   }
 
   vpc_config {
-    # Control-plane ENIs go in the private subnets. The public endpoint stays
-    # on, restricted to cluster_endpoint_public_access_cidrs, so kubectl works
-    # without standing up a bastion or a VPN first; the private endpoint is on
-    # too so in-cluster traffic never leaves the VPC to reach the API.
+    # Control-plane ENIs go in the private subnets. The public endpoint is on by
+    # default, restricted to cluster_endpoint_public_access_cidrs, so kubectl
+    # works without standing up a bastion or a VPN first; the private endpoint is
+    # always on so in-cluster traffic never leaves the VPC to reach the API.
+    # With the public endpoint off, EKS reports public_access_cidrs as
+    # ["0.0.0.0/0"], so sending null rather than the list keeps the plan clean.
     subnet_ids              = local.private_subnet_ids
-    endpoint_public_access  = true
+    endpoint_public_access  = var.cluster_endpoint_public_access
     endpoint_private_access = true
-    public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
+    public_access_cidrs     = var.cluster_endpoint_public_access ? var.cluster_endpoint_public_access_cidrs : null
   }
 
   # Auto Mode: these three blocks toggle together — enabling compute without

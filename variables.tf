@@ -27,13 +27,19 @@ variable "cluster_admin_principal_arns" {
   }
 }
 
+variable "cluster_endpoint_public_access" {
+  description = "Turn on the public EKS API endpoint. False leaves only the private endpoint, reachable from inside the VPC alone; this module creates no bastion or VPN, so turn it off only once you have another way in, such as a Tailscale operator proxy or a bastion you run. cluster_endpoint_public_access_cidrs is ignored while this is false."
+  type        = bool
+  default     = true
+}
+
 variable "cluster_endpoint_public_access_cidrs" {
-  description = "CIDRs allowed to reach the public EKS API endpoint. Anything outside them cannot reach the Kubernetes API at all; the endpoint is also IAM-gated independently of this list. [\"0.0.0.0/0\"] allows every source."
+  description = "CIDRs allowed to reach the public EKS API endpoint. Anything outside them cannot reach the Kubernetes API at all; the endpoint is also IAM-gated independently of this list. [\"0.0.0.0/0\"] allows every source. Ignored, and may be empty, when cluster_endpoint_public_access is false."
   type        = list(string)
 
   validation {
-    condition     = length(var.cluster_endpoint_public_access_cidrs) > 0
-    error_message = "cluster_endpoint_public_access_cidrs must list at least one CIDR — the private endpoint alone would leave the API reachable only from inside the VPC, which this module gives you no bastion for."
+    condition     = !var.cluster_endpoint_public_access || length(var.cluster_endpoint_public_access_cidrs) > 0
+    error_message = "cluster_endpoint_public_access_cidrs must list at least one CIDR while the public endpoint is on. To reach the API only through the private endpoint, set cluster_endpoint_public_access = false; you then need your own way into the VPC, since this module creates no bastion."
   }
 
   validation {

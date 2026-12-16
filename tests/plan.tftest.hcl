@@ -181,6 +181,11 @@ run "default_configuration" {
   }
 
   assert {
+    condition     = aws_eks_cluster.this.vpc_config[0].endpoint_public_access && aws_eks_cluster.this.vpc_config[0].endpoint_private_access
+    error_message = "By default both API endpoints must be on, so existing callers keep kubectl access without a bastion."
+  }
+
+  assert {
     condition     = length(aws_eks_access_entry.admin) == 1 && length(aws_eks_access_policy_association.admin) == 1
     error_message = "Each principal in cluster_admin_principal_arns needs both an access entry and a cluster-admin policy association; an entry without the association grants nothing."
   }
@@ -524,6 +529,20 @@ run "vpc_flow_logs_can_be_disabled" {
       false,
     )
     error_message = "Disabling VPC Flow Logs must remove the flow log, CloudWatch group, and delivery IAM role together."
+  }
+}
+
+run "public_endpoint_can_be_turned_off" {
+  command = plan
+
+  variables {
+    cluster_endpoint_public_access       = false
+    cluster_endpoint_public_access_cidrs = []
+  }
+
+  assert {
+    condition     = aws_eks_cluster.this.vpc_config[0].endpoint_public_access == false && aws_eks_cluster.this.vpc_config[0].endpoint_private_access
+    error_message = "Turning the public endpoint off must leave only the private endpoint on."
   }
 }
 

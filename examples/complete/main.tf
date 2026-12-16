@@ -34,6 +34,10 @@ module "pontem_control" {
 
   # ----- Optional -----
 
+  # Leave only the private API endpoint on. The module creates no bastion or VPN,
+  # so set up another way into the VPC first, such as a Tailscale operator proxy.
+  # cluster_endpoint_public_access = false
+
   # Optional native-app client for `pontem login --device`.
   # oidc_cli_client_id = "YourAuth0NativeClientId"
 
